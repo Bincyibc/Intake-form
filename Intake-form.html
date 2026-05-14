@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Child Enrollment & Needs Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #faf7f2;
+    --dark: #1a1a2e;
+    --accent: #e07a5f;
+    --accent2: #3d405b;
+    --green: #81b29a;
+    --gold: #f2cc8f;
+    --border: #d8cfc4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+  .page-wrap { max-width: 680px; margin: 0 auto; }
+  .header-card {
+    background: var(--accent2);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    padding: 36px 40px 28px;
+    border-top: 8px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .header-card::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header-card h1 { font-family: 'DM Serif Display', serif; font-size: 1.9rem; line-height: 1.2; margin-bottom: 10px; }
+  .header-card p { font-size: 0.9rem; opacity: 0.8; line-height: 1.6; }
+  .required-note { font-size: 0.78rem; color: var(--gold); margin-top: 14px; }
+  .form-card {
+    background: white;
+    padding: 32px 40px;
+    border: 1px solid var(--border);
+    margin-top: 16px;
+    border-radius: 12px;
+  }
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .field { margin-bottom: 24px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 0.88rem; font-weight: 500; margin-bottom: 8px; color: var(--dark); }
+  .required-star { color: var(--accent); margin-left: 2px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], textarea, select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--dark);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(61,64,91,0.1);
+    background: white;
+  }
+  textarea { resize: vertical; min-height: 90px; }
+  .check-group, .radio-group { display: flex; flex-direction: column; gap: 10px; }
+  .check-item, .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--cream);
+  }
+  .check-item:hover, .radio-item:hover { border-color: var(--accent2); background: white; }
+  .check-item input, .radio-item input { accent-color: var(--accent2); width: 16px; height: 16px; flex-shrink: 0; }
+  .hint { font-size: 0.78rem; color: #999; margin-top: 5px; line-height: 1.5; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) {
+    .two-col { grid-template-columns: 1fr; }
+    .form-card { padding: 24px 20px; }
+    .header-card { padding: 28px 20px; }
+    .submit-card { padding: 24px 20px; }
+  }
+  .submit-card {
+    background: white;
+    padding: 28px 40px;
+    border: 1px solid var(--border);
+    margin-top: 16px;
+    border-radius: 0 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .submit-note { font-size: 0.8rem; color: #888; line-height: 1.6; }
+  .btn-submit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 13px 32px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-submit:hover { background: #c9624a; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* Validation errors */
+  .field-error {
+    display: none;
+    color: #e07a5f;
+    font-size: 0.78rem;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  input.input-error, select.input-error, textarea.input-error {
+    border-color: #e07a5f !important;
+    background: #fff8f6 !important;
+  }
+  .check-group.group-error { border: 1.5px solid #e07a5f; border-radius: 8px; padding: 8px; background: #fff8f6; }
+
+  /* Thank You Screen */
+  #thankYouScreen {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .thankyou-card {
+    background: white;
+    border-radius: 20px;
+    padding: 60px 48px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    border-top: 8px solid var(--green);
+  }
+  .thankyou-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 2.2rem;
+    color: white;
+  }
+  .thankyou-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    color: var(--dark);
+    margin-bottom: 16px;
+  }
+  .thankyou-card p {
+    font-size: 0.95rem;
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 10px;
+  }
+  .thankyou-card .highlight { color: var(--accent2); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Thank You Screen (hidden until submit) -->
+<div id="thankYouScreen">
+  <div class="thankyou-card">
+    <div class="thankyou-icon">✓</div>
+    <h2>Thank You!</h2>
+    <p>Your enrollment form has been <strong>successfully submitted.</strong></p>
+    <p>We will review your child's information and <span class="highlight">contact you within 2–3 business days</span> to confirm their class placement.</p>
+    <p>We look forward to working with your family! 🌟</p>
+  </div>
+</div>
+
+<!-- Main Form -->
+<div class="page-wrap" id="mainForm">
+
+  <div class="header-card">
+    <h1>Child Enrollment & Needs Survey</h1>
+    <p>Welcome! Please fill out this form so we can understand your child's needs and match them with the right class. This also helps with reimbursement through your agency.</p>
+    <p class="required-note">* Required fields</p>
+  </div>
+
+  <!-- Section 1: Parent Info -->
+  <div class="form-card">
+    <div class="section-label">Parent / Guardian Information</div>
+
+    <div class="field">
+      <label>Parent / Guardian Full Name <span class="required-star">*</span></label>
+      <input type="text" id="parentName" placeholder="First and last name" />
+      <div class="field-error" id="parentName_err"></div>
+    </div>
+
+    <div class="field">
+      <label>Phone Number <span class="required-star">*</span></label>
+      <input type="tel" id="phone" placeholder="(000) 000-0000" />
+      <div class="field-error" id="phone_err"></div>
+    </div>
+
+    <div class="field">
+      <label>Email Address <span class="required-star">*</span></label>
+      <input type="email" id="email" placeholder="your@email.com" />
+      <div class="field-error" id="email_err"></div>
+      <p class="hint">You will receive a copy of your submission and updates at this email.</p>
+    </div>
+
+    <div class="field">
+      <label>Best way to reach you</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="contact" value="Phone Call" /> Phone Call</label>
+        <label class="radio-item"><input type="radio" name="contact" value="Text Message" /> Text Message</label>
+        <label class="radio-item"><input type="radio" name="contact" value="Email" /> Email</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Child Info -->
+  <div class="form-card">
+    <div class="section-label">Child Information</div>
+
+    <div class="field">
+      <label>Child's Full Name <span class="required-star">*</span></label>
+      <input type="text" id="childName" placeholder="First and last name" />
+      <div class="field-error" id="childName_err"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" id="dob" />
+      </div>
+      <div class="field">
+        <label>Age</label>
+        <select id="age">
+          <option value="">Select age</option>
+          <option>Under 5</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>11</option><option>12</option>
+          <option>13</option><option>14</option><option>15</option><option>16</option>
+          <option>17</option><option>18+</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Gender (optional)</label>
+      <select id="gender">
+        <option value="">Prefer not to say</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Non-binary</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Section 3: Agency & Insurance -->
+  <div class="form-card">
+    <div class="section-label">Agency & Insurance</div>
+
+    <div class="field">
+      <label>Child's support agency</label>
+      <input type="text" id="agencyName" placeholder="Name of the agency" />
+      <p class="hint">This is the agency that handles your child's services and reimbursements.</p>
+    </div>
+
+    <div class="field">
+      <label>Does your agency cover this type of class?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="agency_cover" value="Yes" /> Yes</label>
+        <label class="radio-item"><input type="radio" name="agency_cover" value="No" /> No</label>
+        <label class="radio-item"><input type="radio" name="agency_cover" value="Not Sure" /> Not sure — I need help finding out</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Does your child have a Self-Direction budget?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="self_direction" value="Yes" /> Yes</label>
+        <label class="radio-item"><input type="radio" name="self_direction" value="No" /> No</label>
+        <label class="radio-item"><input type="radio" name="self_direction" value="Not Sure" /> Not Sure</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Primary Insurance</label>
+      <select id="primaryInsurance">
+        <option value="">Select primary insurance</option>
+        <option>Medicaid</option>
+        <option>Medicare</option>
+        <option>Cigna</option>
+        <option>United Healthcare</option>
+        <option>Aetna</option>
+        <option>Blue Cross Blue Shield</option>
+        <option>Humana</option>
+        <option>Molina Healthcare</option>
+        <option>Fidelis Care</option>
+        <option>HealthFirst</option>
+        <option>MetroPlus</option>
+        <option>WellCare</option>
+        <option>Amerigroup</option>
+        <option>Anthem</option>
+        <option>Oscar Health</option>
+        <option>Empire Blue Cross</option>
+        <option>Other</option>
+        <option>No Insurance</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Secondary Insurance (if any)</label>
+      <select id="secondaryInsurance">
+        <option value="">None / Not applicable</option>
+        <option>Medicaid</option>
+        <option>Medicare</option>
+        <option>Cigna</option>
+        <option>United Healthcare</option>
+        <option>Aetna</option>
+        <option>Blue Cross Blue Shield</option>
+        <option>Humana</option>
+        <option>Molina Healthcare</option>
+        <option>Fidelis Care</option>
+        <option>HealthFirst</option>
+        <option>MetroPlus</option>
+        <option>WellCare</option>
+        <option>Amerigroup</option>
+        <option>Anthem</option>
+        <option>Oscar Health</option>
+        <option>Empire Blue Cross</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Section 4: Class Preferences -->
+  <div class="form-card">
+    <div class="section-label">Class Preferences</div>
+
+    <div class="field">
+      <label>Which classes are you interested in? <span class="required-star">*</span></label>
+      <div class="check-group" id="classGroup">
+        <label class="check-item"><input type="checkbox" value="Art" /> 🎨 Art (all supplies provided)</label>
+        <label class="check-item"><input type="checkbox" value="Dance" /> 💃 Dance / Movement</label>
+        <label class="check-item"><input type="checkbox" value="Cooking" /> 🍳 Cooking / Life Skills</label>
+        <label class="check-item"><input type="checkbox" value="Theater" /> 🎭 Theater / Skits / Drama</label>
+        <label class="check-item"><input type="checkbox" value="Computer" /> 💻 Computer / Technology</label>
+        <label class="check-item"><input type="checkbox" value="Field Trip" /> 🎬 Field Trip (transport + tickets + food)</label>
+        <label class="check-item"><input type="checkbox" value="Exercise" /> 🏋️ Exercise / Fitness</label>
+        <label class="check-item"><input type="checkbox" value="Other" /> Other (describe below)</label>
+      </div>
+      <div class="field-error" id="classGroup_err"></div>
+    </div>
+
+    <div class="field">
+      <label>If "Other," please describe:</label>
+      <textarea id="otherClass" placeholder="Any other class your child may enjoy..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>One-on-one or group sessions?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="session_type" value="One-on-One" /> One-on-One</label>
+        <label class="radio-item"><input type="radio" name="session_type" value="Group Session" /> Group Session</label>
+        <label class="radio-item"><input type="radio" name="session_type" value="No Preference" /> No preference</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>How many days per week?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="days_per_week" value="1 day" /> 1 day per week</label>
+        <label class="radio-item"><input type="radio" name="days_per_week" value="2 days" /> 2 days per week</label>
+        <label class="radio-item"><input type="radio" name="days_per_week" value="3 days" /> 3 days per week</label>
+        <label class="radio-item"><input type="radio" name="days_per_week" value="Flexible" /> Flexible</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Which days work best?</label>
+      <div class="check-group" id="daysGroup">
+        <label class="check-item"><input type="checkbox" value="Monday" /> Monday</label>
+        <label class="check-item"><input type="checkbox" value="Tuesday" /> Tuesday</label>
+        <label class="check-item"><input type="checkbox" value="Wednesday" /> Wednesday</label>
+        <label class="check-item"><input type="checkbox" value="Thursday" /> Thursday</label>
+        <label class="check-item"><input type="checkbox" value="Friday" /> Friday</label>
+        <label class="check-item"><input type="checkbox" value="Saturday" /> Saturday</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Child Goals & Needs -->
+  <div class="form-card">
+    <div class="section-label">Child's Goals &amp; Needs</div>
+
+    <div class="field">
+      <label>What would you like your child to work on?</label>
+      <textarea id="goals" placeholder="e.g. social skills, communication, confidence, fine motor skills..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Does your child have any allergies?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="allergy" value="No known allergies" /> No known allergies</label>
+        <label class="radio-item"><input type="radio" name="allergy" value="Yes" /> Yes — please describe below</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>If yes, please describe:</label>
+      <textarea id="allergyDetails" placeholder="e.g. peanut allergy, gluten sensitivity..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Any sensory sensitivities or behavioral considerations?</label>
+      <textarea id="sensoryNotes" placeholder="e.g. sensitive to loud sounds, needs movement breaks..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Will a support staff or caregiver accompany your child?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="staff" value="Yes" /> Yes</label>
+        <label class="radio-item"><input type="radio" name="staff" value="No" /> No</label>
+        <label class="radio-item"><input type="radio" name="staff" value="Not Sure" /> Not sure yet</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Transportation -->
+  <div class="form-card">
+    <div class="section-label">Transportation</div>
+    <div class="field">
+      <label>Will your child need transportation?</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="transport" value="Yes - pickup and drop-off needed" /> Yes — pickup and drop-off needed</label>
+        <label class="radio-item"><input type="radio" name="transport" value="No - we will handle transportation" /> No — we will handle transportation</label>
+        <label class="radio-item"><input type="radio" name="transport" value="Sometimes" /> Sometimes — depends on the activity</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: Additional Notes -->
+  <div class="form-card">
+    <div class="section-label">Additional Notes</div>
+    <div class="field">
+      <label>Anything else you would like us to know?</label>
+      <textarea id="additionalNotes" placeholder="Any other details that would help us serve your child better..."></textarea>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-card">
+    <p class="submit-note">By submitting this form, you confirm the information is accurate. We will use it to plan the best sessions for your child and help coordinate reimbursement through your agency.</p>
+    <button class="btn-submit" onclick="handleSubmit()">Submit Form</button>
+  </div>
+
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLlcIKbq5L5Oou_7TvAU2k7cYQgS9rS9eIKGLzS5qK8NDUK0DLaYzzGT6GACTXwwCBUg/exec";
+
+  function getRadio(name) {
+    const checked = document.querySelector(`input[name="${name}"]:checked`);
+    return checked ? checked.value : '';
+  }
+
+  function getCheckboxValues(groupId) {
+    return Array.from(document.querySelectorAll(`#${groupId} input[type="checkbox"]:checked`))
+      .map(el => el.value).join(', ');
+  }
+
+  function getField(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id + '_err');
+    if (el) { el.textContent = msg; el.style.display = 'block'; }
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(e => { e.textContent = ''; e.style.display = 'none'; });
+    document.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
+  }
+
+  function validate() {
+    clearErrors();
+    let valid = true;
+    let firstError = null;
+
+    // Only 4 mandatory fields
+    if (!getField('parentName')) {
+      showError('parentName', 'Parent name is required.');
+      document.getElementById('parentName').classList.add('input-error');
+      if (!firstError) firstError = document.getElementById('parentName');
+      valid = false;
+    }
+
+    if (!getField('phone')) {
+      showError('phone', 'Phone number is required.');
+      document.getElementById('phone').classList.add('input-error');
+      if (!firstError) firstError = document.getElementById('phone');
+      valid = false;
+    }
+
+    if (!getField('email')) {
+      showError('email', 'Email address is required.');
+      document.getElementById('email').classList.add('input-error');
+      if (!firstError) firstError = document.getElementById('email');
+      valid = false;
+    }
+
+    if (!getField('childName')) {
+      showError('childName', "Child's name is required.");
+      document.getElementById('childName').classList.add('input-error');
+      if (!firstError) firstError = document.getElementById('childName');
+      valid = false;
+    }
+
+    if (getCheckboxValues('classGroup') === '') {
+      showError('classGroup', 'Please select at least one class.');
+      if (!firstError) firstError = document.getElementById('classGroup');
+      valid = false;
+    }
+
+    if (!valid && firstError) {
+      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    return valid;
+  }
+
+  function handleSubmit() {
+    if (!validate()) return;
+
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = 'Submitting...';
+    btn.disabled = true;
+
+    const data = {
+      submissionDate:     new Date().toLocaleDateString(),
+      parentName:         getField('parentName'),
+      phone:              getField('phone'),
+      email:              getField('email'),
+      contactMethod:      getRadio('contact'),
+      childName:          getField('childName'),
+      dob:                getField('dob'),
+      age:                getField('age'),
+      gender:             getField('gender'),
+      agencyName:         getField('agencyName'),
+      agencyCover:        getRadio('agency_cover'),
+      selfDirection:      getRadio('self_direction'),
+      primaryInsurance:   getField('primaryInsurance'),
+      secondaryInsurance: getField('secondaryInsurance'),
+      classes:            getCheckboxValues('classGroup'),
+      otherClass:         getField('otherClass'),
+      sessionType:        getRadio('session_type'),
+      daysPerWeek:        getRadio('days_per_week'),
+      preferredDays:      getCheckboxValues('daysGroup'),
+      goals:              getField('goals'),
+      allergies:          getRadio('allergy'),
+      allergyDetails:     getField('allergyDetails'),
+      sensoryNotes:       getField('sensoryNotes'),
+      supportStaff:       getRadio('staff'),
+      transport:          getRadio('transport'),
+      additionalNotes:    getField('additionalNotes'),
+    };
+
+    // Build a hidden form and submit via iframe — works in WhatsApp/Gmail browsers
+    // where fetch() is blocked due to missing page origin
+    var iframe = document.createElement('iframe');
+    iframe.name = 'hidden_iframe';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
+    var hiddenForm = document.createElement('form');
+    hiddenForm.method = 'POST';
+    hiddenForm.action = SCRIPT_URL;
+    hiddenForm.target = 'hidden_iframe';
+    hiddenForm.style.display = 'none';
+
+    // Pack all data as a single JSON field called "payload"
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify(data);
+    hiddenForm.appendChild(input);
+
+    document.body.appendChild(hiddenForm);
+
+    // Show thank you screen after a short delay (iframe submit is fire-and-forget)
+    iframe.onload = function() {
+      document.getElementById('mainForm').style.display = 'none';
+      document.getElementById('thankYouScreen').style.display = 'flex';
+      document.getElementById('thankYouScreen').style.width = '100%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Fallback: show thank you after 4 seconds in case onload doesn't fire
+    setTimeout(function() {
+      document.getElementById('mainForm').style.display = 'none';
+      document.getElementById('thankYouScreen').style.display = 'flex';
+      document.getElementById('thankYouScreen').style.width = '100%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 4000);
+
+    hiddenForm.submit();
+  }
+</script>
+</body>
+</html>
